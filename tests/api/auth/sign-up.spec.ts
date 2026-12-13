@@ -6,6 +6,58 @@ import type { UserResponse } from '@controllers';
 // 401 = no valid session, 403 = signed in, but not as ADMIN.
 const SESSION_PROBE = '/api/admin/courses';
 
+// DDT: every row overrides one field of valid data and expects 400 with the app's message
+// (rules: ../dojo.lms.lite/src/modules/accounts/rules.ts).
+const invalidSignUpCases: {
+  title: string;
+  field: 'name' | 'email' | 'password';
+  value: string;
+  error: string;
+}[] = [
+  {
+    title: 'an email without @',
+    field: 'email',
+    value: 'student-at-dojo.test',
+    error: 'Вкажіть коректний email',
+  },
+  {
+    title: 'an email without a domain',
+    field: 'email',
+    value: 'student@',
+    error: 'Вкажіть коректний email',
+  },
+  {
+    title: 'an empty email',
+    field: 'email',
+    value: '',
+    error: 'Вкажіть коректний email',
+  },
+  {
+    title: 'a password of 7 characters',
+    field: 'password',
+    value: 'Abc-123',
+    error: 'Пароль — щонайменше 8 символів',
+  },
+  {
+    title: 'an empty password',
+    field: 'password',
+    value: '',
+    error: 'Пароль — щонайменше 8 символів',
+  },
+  {
+    title: 'a name of 1 character',
+    field: 'name',
+    value: 'А',
+    error: 'Вкажіть ім’я',
+  },
+  {
+    title: 'a name of spaces only',
+    field: 'name',
+    value: '   ',
+    error: 'Вкажіть ім’я',
+  },
+];
+
 test.describe('API: sign up', () => {
   test('New user registers with valid data and is signed in', async ({
     request,
@@ -46,33 +98,20 @@ test.describe('API: sign up', () => {
     expect(probe.status()).toBe(401);
   });
 
-  test('Registration with an invalid email is rejected', async ({
-    request,
-    userController,
-  }) => {
-    const data = { ...createUniqueStudent(), email: 'student-at-dojo.test' };
+  for (const { title, field, value, error } of invalidSignUpCases) {
+    test(`Registration with ${title} is rejected`, async ({
+      request,
+      userController,
+    }) => {
+      const data = { ...createUniqueStudent(), [field]: value };
 
-    const { status, body } = await userController.trySignUp(data);
+      const { status, body } = await userController.trySignUp(data);
 
-    expect(status).toBe(400);
-    expect(body).toEqual({ error: 'Вкажіть коректний email' });
+      expect(status).toBe(400);
+      expect(body).toEqual({ error });
 
-    const probe = await request.get(SESSION_PROBE);
-    expect(probe.status()).toBe(401);
-  });
-
-  test('Registration with a password shorter than 8 characters is rejected', async ({
-    request,
-    userController,
-  }) => {
-    const data = { ...createUniqueStudent(), password: 'Abc-123' }; // 7 characters
-
-    const { status, body } = await userController.trySignUp(data);
-
-    expect(status).toBe(400);
-    expect(body).toEqual({ error: 'Пароль — щонайменше 8 символів' });
-
-    const probe = await request.get(SESSION_PROBE);
-    expect(probe.status()).toBe(401);
-  });
+      const probe = await request.get(SESSION_PROBE);
+      expect(probe.status()).toBe(401);
+    });
+  }
 });

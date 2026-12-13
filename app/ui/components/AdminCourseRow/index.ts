@@ -1,0 +1,1 @@
+export { AdminCourseRow } from './AdminCourseRow';

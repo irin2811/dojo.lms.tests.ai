@@ -23,7 +23,10 @@ export default defineConfig({
   /* The app hashes passwords for at most 2 requests at a time (429 "Сервер зайнятий"), so keep <= 2 workers. */
   workers: process.env.CI ? 1 : 2,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
-  reporter: process.env.CI ? 'github' : 'list',
+  /* CI: annotations in the PR + HTML report uploaded as an artifact. Local: console + HTML (`npx playwright show-report`). */
+  reporter: process.env.CI
+    ? [['github'], ['html', { open: 'never' }]]
+    : [['list'], ['html', { open: 'never' }]],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
     /* Base URL to use in actions like `await page.goto('')`. */
