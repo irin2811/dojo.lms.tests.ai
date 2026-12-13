@@ -222,7 +222,7 @@ export { expect } from '@playwright/test';
 
 ```ts
 // tests/e2e/enrollment/student-enrolls-in-a-course.spec.ts
-import { test } from '../../fixtures';
+import { expect, test } from '../../fixtures';
 
 test.use({ userToLogin: 'fresh-student' });
 
@@ -231,8 +231,9 @@ test(
   { tag: ['@e2e', '@enrollment'] },
   async ({ testCourse, currentUser, coursePage }) => {
     await coursePage.openById(testCourse.id);
-    await coursePage.header.expectSignedInAs(currentUser!.name);
+    await expect(coursePage.header.locators.userName).toHaveText(currentUser!.name);
     await coursePage.enroll();
+    await expect(coursePage.locators.goToLearningLink).toBeVisible();
   },
 );
 ```

@@ -6,21 +6,14 @@ Verify them live before relying on them.
 ## `app/ui/components/BaseComponent.ts`
 
 ```typescript
-import { expect, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 export abstract class BaseComponent {
-  constructor(protected readonly root: Locator) {}
+  /** Public: tests assert on it, e.g. `await expect(page.header.root).toBeVisible()`. */
+  constructor(readonly root: Locator) {}
 
   protected get page(): Page {
     return this.root.page();
-  }
-
-  async expectVisible(): Promise<void> {
-    await expect(this.root).toBeVisible();
-  }
-
-  async expectHidden(): Promise<void> {
-    await expect(this.root).toBeHidden();
   }
 }
 ```
@@ -69,12 +62,12 @@ export class HeaderLocators {
 `Header.ts`
 
 ```typescript
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { BaseComponent } from '../BaseComponent';
 import { HeaderLocators } from './HeaderLocators';
 
 export class Header extends BaseComponent {
-  private readonly locators: HeaderLocators;
+  readonly locators: HeaderLocators;
 
   constructor(page: Page) {
     super(page.getByRole('navigation', { name: 'Головна навігація' }));
@@ -91,24 +84,16 @@ export class Header extends BaseComponent {
 
   async signOut(): Promise<void> {
     await this.locators.signOutButton.click();
-    await expect(this.page).toHaveURL(/\/sign-in$/);
-  }
-
-  async expectSignedInAs(name: string): Promise<void> {
-    await expect(this.locators.signOutButton).toBeVisible();
-    await expect(this.locators.userName).toHaveText(name);
-  }
-
-  async expectGuest(): Promise<void> {
-    await expect(this.locators.signInLink).toBeVisible();
-    await expect(this.locators.signOutButton).toBeHidden();
-  }
-
-  /** "Керування курсами" is shown to ADMIN only. */
-  async expectAdminLinkVisible(visible = true): Promise<void> {
-    await expect(this.locators.adminLink).toBeVisible({ visible });
+    await this.page.waitForURL(/\/sign-in$/);
   }
 }
+```
+
+Checks live in the test:
+
+```typescript
+await expect(dashboardPage.header.locators.userName).toHaveText(student.name);
+await expect(dashboardPage.header.locators.adminLink).toBeHidden(); // "Керування курсами" is ADMIN only
 ```
 
 `index.ts`
@@ -159,7 +144,7 @@ export class CourseCardLocators {
 `CourseCard.ts`
 
 ```typescript
-import { expect, type Locator } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { BaseComponent } from '../BaseComponent';
 import { CourseCardLocators } from './CourseCardLocators';
 
@@ -167,7 +152,7 @@ export class CourseCard extends BaseComponent {
   /** Selector of one card: pages use it to build their list locator. */
   static readonly selector = 'article.card';
 
-  private readonly locators: CourseCardLocators;
+  readonly locators: CourseCardLocators;
 
   constructor(root: Locator) {
     super(root);
@@ -182,19 +167,15 @@ export class CourseCard extends BaseComponent {
     const text = await this.locators.chaptersCount.innerText();
     return Number(text.match(/\d+/)?.[0] ?? 0);
   }
-
-  async expectTitle(title: string): Promise<void> {
-    await expect(this.locators.titleLink).toHaveText(title);
-  }
-
-  async expectCategory(category: string): Promise<void> {
-    await expect(this.locators.category).toHaveText(category);
-  }
-
-  async expectChaptersCount(count: number): Promise<void> {
-    await expect(this.locators.chaptersCount).toHaveText(`Розділів: ${count}`);
-  }
 }
+```
+
+In the test:
+
+```typescript
+const card = catalogPage.courseByTitle(testCourse.title);
+await expect(card.locators.category).toHaveText(testCourse.category);
+await expect(card.locators.chaptersCount).toHaveText('Розділів: 2');
 ```
 
 ## `app/ui/components/index.ts`

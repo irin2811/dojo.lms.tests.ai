@@ -15,6 +15,8 @@
     "allowJs": true,
     "paths": {
       "@pages": ["./app/ui/pages/index.ts"],
+      "@components": ["./app/ui/components/index.ts"],
+      "@controllers": ["./app/controllers/index.ts"],
       "@fixtures": ["./tests/fixtures/index.ts"],
       "@data": ["./tests/e2e/data/index.ts"]
     },

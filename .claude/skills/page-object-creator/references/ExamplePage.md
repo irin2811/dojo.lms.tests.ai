@@ -32,14 +32,14 @@ Public course page `/courses/:id`. Its sidebar has one of four states: guest "У
 Page-only elements stay in `CoursePageLocators`.
 
 ```typescript
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { BasePage } from '../BasePage';
 import { CoursePageLocators } from './CoursePageLocators';
 
 export class CoursePage extends BasePage {
   url = '/courses';
 
-  private readonly locators: CoursePageLocators;
+  readonly locators: CoursePageLocators;
 
   constructor(page: Page) {
     super(page);
@@ -53,42 +53,23 @@ export class CoursePage extends BasePage {
 
   async enroll(): Promise<void> {
     await this.locators.enrollButton.click();
-    await expect(this.locators.goToLearningLink).toBeVisible();
   }
 
   async goToLearning(): Promise<void> {
     await this.locators.goToLearningLink.click();
-    await expect(this.page).toHaveURL(/\/learn\//);
-  }
-
-  async expectTitle(title: string): Promise<void> {
-    await expect(this.locators.title).toHaveText(title);
-  }
-
-  async expectChapters(titles: string[]): Promise<void> {
-    await expect(this.locators.chapterItems).toHaveText(titles.map((t, i) => `${String(i + 1).padStart(2, '0')} / ${t}`));
-  }
-
-  async expectEnrollButtonVisible(): Promise<void> {
-    await expect(this.locators.enrollButton).toBeVisible();
-  }
-
-  async expectSignInToLearnVisible(): Promise<void> {
-    await expect(this.locators.signInToLearnLink).toBeVisible();
-  }
-
-  async expectNoChaptersYet(): Promise<void> {
-    await expect(this.locators.noChaptersMessage).toBeVisible();
+    await this.page.waitForURL(/\/learn\//); // synchronization for the next step, not a check
   }
 }
 ```
+
+No `expect*` methods: the test checks the title, chapters and sidebar state on `coursePage.locators` itself.
 
 ## `app/ui/pages/CatalogPage/CatalogPage.ts`
 
 Listing page: repeatable components are returned by methods, built from a list locator.
 
 ```typescript
-import { expect, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { CourseCard } from '../../components';
 import { BasePage } from '../BasePage';
 import { CatalogPageLocators } from './CatalogPageLocators';
@@ -96,7 +77,7 @@ import { CatalogPageLocators } from './CatalogPageLocators';
 export class CatalogPage extends BasePage {
   url = '/courses';
 
-  private readonly locators: CatalogPageLocators;
+  readonly locators: CatalogPageLocators;
 
   constructor(page: Page) {
     super(page);
@@ -106,7 +87,7 @@ export class CatalogPage extends BasePage {
   async search(query: string): Promise<void> {
     await this.locators.searchInput.fill(query);
     await this.locators.searchButton.click();
-    await expect(this.page).toHaveURL(/[?&]q=/);
+    await this.page.waitForURL(/[?&]q=/);
   }
 
   async filterByCategory(category: string): Promise<void> {
@@ -126,14 +107,6 @@ export class CatalogPage extends BasePage {
       }),
     );
   }
-
-  async expectCoursesCount(count: number): Promise<void> {
-    await expect(this.locators.courseCards).toHaveCount(count);
-  }
-
-  async expectEmpty(): Promise<void> {
-    await expect(this.locators.emptyMessage).toBeVisible();
-  }
 }
 ```
 
@@ -144,7 +117,7 @@ course (`courseByTitle`) rather than exact counts, unless the search query makes
 
 ```typescript
 // tests/e2e/enrollment/student-enrolls-from-catalog.spec.ts
-import { test } from '../../fixtures';
+import { expect, test } from '../../fixtures';
 
 test.use({ userToLogin: 'fresh-student' });
 
@@ -157,14 +130,16 @@ test(
     await catalogPage.courseByTitle(testCourse.title).open();
 
     await coursePage.enroll();
+    await expect(coursePage.locators.goToLearningLink).toBeVisible();
 
     await dashboardPage.header.openDashboard();
-    await dashboardPage.courseByTitle(testCourse.title).expectProgress(0);
+    await expect(dashboardPage.courseByTitle(testCourse.title).locators.progress).toHaveAttribute('value', '0');
   },
 );
 ```
 
-- The header is reached through any page: `await coursePage.header.expectSignedInAs(currentUser.name)`.
+- Every check is an explicit `expect` in the test; page objects only act and expose locators.
+- The header is reached through any page: `await expect(coursePage.header.locators.userName).toHaveText(currentUser.name)`.
 - `testCourse` and `userToLogin` come from the fixtures (see the `playwright-fixtures` skill).
 
 ## Barrels

@@ -24,7 +24,7 @@ async deleteCourse(): Promise<void> {
     await dialog.accept();
   });
   await this.locators.deleteCourseButton.click();
-  await expect(this.page).toHaveURL(/\/admin\/courses$/);
+  await this.page.waitForURL(/\/admin\/courses$/);
 }
 
 /** Cancel in the confirm: nothing is deleted. */
@@ -35,14 +35,22 @@ async cancelDeleteCourse(): Promise<void> {
   await this.locators.deleteCourseButton.click();
 }
 
-/** Asserts the confirm text, then accepts it. */
-async revokeAccess(email: string): Promise<void> {
-  this.page.once('dialog', async (dialog) => {
-    expect(dialog.message()).toBe(`Відкликати доступ для ${email}?`);
-    await dialog.accept();
-  });
-  await this.studentRow(email).getByRole('button', { name: 'Відкликати доступ' }).click();
+/** Accepts the confirm and returns its text; the test asserts it. */
+async revokeAccess(email: string): Promise<string> {
+  const dialogPromise = this.page.waitForEvent('dialog');
+  const click = this.studentRow(email).getByRole('button', { name: 'Відкликати доступ' }).click();
+  const dialog = await dialogPromise;
+  const message = dialog.message();
+  await dialog.accept();
+  await click;
+  return message;
 }
+```
+
+```typescript
+// in the test
+const confirmText = await adminCoursePage.revokeAccess(student.email);
+expect(confirmText).toBe(`Відкликати доступ для ${student.email}?`);
 ```
 
 Check the exact URL after `deleteCourse` live; the redirect target above is an assumption.
@@ -54,7 +62,7 @@ and add the `@modals` alias. Dependency rule: `pages ──► modals ──► 
 
 ```typescript
 // app/ui/modals/BaseModal.ts
-import { expect, type Locator } from '@playwright/test';
+import type { Locator } from '@playwright/test';
 import { BaseComponent } from '../components';
 
 export abstract class BaseModal extends BaseComponent {
@@ -67,18 +75,12 @@ export abstract class BaseModal extends BaseComponent {
 
   async close(): Promise<void> {
     await this.closeButton.click();
-    await this.expectClosed();
-  }
-
-  async expectOpen(): Promise<void> {
-    await expect(this.root).toBeVisible();
-  }
-
-  async expectClosed(): Promise<void> {
-    await expect(this.root).toBeHidden();
+    await this.root.waitFor({ state: 'hidden' });
   }
 }
 ```
+
+Tests check the state themselves: `await expect(someModal.root).toBeVisible()`.
 
 A singleton modal picks its root by role: `super(page.getByRole('dialog', { name: '<title>' }))`. The page that
 opens it exposes it as a `readonly` field, and its opening action may return it for fluent use.

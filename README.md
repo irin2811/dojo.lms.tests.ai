@@ -45,6 +45,8 @@ Use the seed credentials (`SEED_*`) from `../dojo.lms.lite/scripts/e2e-server.mj
 
 Playwright starts the app automatically on `http://127.0.0.1:3106` with a fresh seeded database (or reuses one already running there).
 
+The `setup` project signs in as admin and saves the session to `playwright/.auth/admin.json` (git-ignored). Later runs reuse it while it is valid, because the app allows only 20 sign-ins per email in 15 minutes. Delete the file to force a new sign-in.
+
 ```bash
 npx playwright test                              # run all tests
 npx playwright test tests/e2e/auth               # run a folder

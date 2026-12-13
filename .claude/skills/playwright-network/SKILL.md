@@ -41,15 +41,16 @@ skill.
    (`/^\/api\/courses\/[^/]+\/chapters$/`). Remember that the page itself also loads `/courses/...` routes (RSC);
    always include the `/api/` prefix and the method. **Do not filter by status in the predicate.** A 500 would then
    end in a timeout instead of a clear failure. Assert the status after the wait.
-3. **Assert in this order:** status (`expect(response.status(), await response.text()).toBe(201)`), then the body with
+3. **Assert in this order (in the test):** status (`expect(status, body).toBe(201)`), then the body with
    `toMatchObject` (only the fields you care about), then the UI with web-first assertions. A finished request does
    not prove the UI rendered it: `router.refresh()` re-renders after the response.
 4. **Big or slow requests:** pass `{ timeout: 30_000 }` to the wait (file upload up to 5 MiB). A CODE attempt runs the
    tests in the browser first (up to 5 s) and only then posts the result, so its wait needs more than 5 s. Never use
    `waitForTimeout` or `networkidle` (ESLint errors on `networkidle`).
-5. **Keep it in the page object.** The action method that triggers the request owns the wait. It checks the status
-   and returns the typed body. Data checks go in an `expect*` method of the page object. Tests never call
-   `page.waitForResponse` themselves.
+5. **The wait lives in the page object, the assertions live in the test.** The action method that triggers the
+   request owns the wait and returns what the test needs (`{ status, body }`, the sent payload, the new id). It never
+   calls `expect` (see the `page-object-creator` skill). Tests never call `page.waitForResponse` themselves, but they
+   assert the returned status and body explicitly.
 6. Use **one wait per expected request**. A form that redirects after success (sign-in, creating a course in the admin
    UI) fires the API call and then a navigation: wait for the API response for data, and assert the URL with
    `toHaveURL` for the navigation.
@@ -65,17 +66,22 @@ shows "Перейти до навчання". Taken from the app source, not yet
 
 ```ts
 // app/ui/pages/CoursePage/CoursePage.ts (fragment)
-async enroll(): Promise<void> {
+async enroll(): Promise<{ status: number; body: string }> {
   const isEnroll = (r: Response) =>
     /^\/api\/courses\/[^/]+\/enroll$/.test(new URL(r.url()).pathname) && r.request().method() === 'POST';
 
   const responsePromise = this.page.waitForResponse(isEnroll);
   await this.locators.enrollButton.click();
   const response = await responsePromise;
-
-  expect(response.status(), await response.text()).toBe(200);
-  await expect(this.locators.goToLearningLink).toBeVisible(); // UI check after the data check
+  return { status: response.status(), body: await response.text() };
 }
+```
+
+```ts
+// in the test
+const { status, body } = await coursePage.enroll();
+expect(status, body).toBe(200);
+await expect(coursePage.locators.goToLearningLink).toBeVisible(); // UI check after the data check
 ```
 
 Quiz attempt: what was sent and what came back.
@@ -106,7 +112,8 @@ test (an admin creates a course, chapter or exercise through the forms, or a stu
 use this pattern:
 
 1. The page-object action reads the new id from the response (`POST /api/courses` → `201 { id }`; sign-up →
-   `201 { user: { id } }`) and returns it.
+   `201 { user: { id } }`) and returns it. A missing id is a broken precondition, so the action may throw
+   (`if (!id) throw new Error(...)`); the status and UI checks stay in the test.
 2. The test passes that id to a **cleanup fixture**. The fixture deletes everything after `use()`, even when the
    test failed.
 3. Teardown calls the admin API (`courseController`, `userController` on the admin session from
@@ -131,7 +138,7 @@ export const test = dataTest.extend<CleanupFixtures>({
 
 ```ts
 // tests/e2e/courses/admin-creates-a-course.spec.ts
-import { test } from '../../fixtures';
+import { expect, test } from '../../fixtures';
 
 test.use({ userToLogin: 'admin' });
 
@@ -140,11 +147,13 @@ test('[E2E-NNNN] Admin creates a draft course', { tag: ['@e2e', '@courses', '@ad
   await adminCoursesPage.open();
   const courseId = await adminCoursesPage.createCourse({ title, published: false });
   courseCleanup(courseId); // register right after creation, before any assertion that can fail
-  await adminCoursesPage.expectCourseListed(title, 'Чернетка');
+  const row = adminCoursesPage.courseRow(title);
+  await expect(row).toBeVisible();
+  await expect(row).toContainText('Чернетка');
 });
 ```
 
-(`AdminCoursesPage.createCourse`, `courseCleanup` and `CourseController.deleteCourse` may not exist yet — create
+(`AdminCoursesPage.createCourse`, `AdminCoursesPage.courseRow`, `courseCleanup` and `CourseController.deleteCourse` may not exist yet — create
 them with the `page-object-creator`, `playwright-fixtures` and `api-controller-creator` skills.)
 
 Rules for cleanup:

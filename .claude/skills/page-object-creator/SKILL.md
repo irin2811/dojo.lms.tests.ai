@@ -103,7 +103,7 @@ remaining duplicates you saw in your reply instead of refactoring unrelated page
     `super(page.getByRole('navigation', { name: 'Головна навігація' }))`.
   - **Repeatable** components take the `root: Locator` of one instance: `new CourseCard(cardLocator)`.
 - `BasePage` creates `header` and `footer` once; every page inherits them
-  (`dashboardPage.header.expectSignedInAs('Студент')`).
+  (`dashboardPage.header.signOut()`, `expect(dashboardPage.header.locators.userName).toHaveText('Студент')`).
 - A page exposes the singleton components it contains as **`readonly` public fields** named after the block in
   camelCase (`chapterNav`). Tests reach them through the page: `playerPage.chapterNav.openChapter('Підсумок курсу')`.
 - Repeatable components are returned by **page methods**, not stored as fields, because the instance depends on data:
@@ -130,6 +130,8 @@ remaining duplicates you saw in your reply instead of refactoring unrelated page
 - A form's `role="alert"` / `role="status"` must be scoped to that form, because one admin page can hold several forms.
 - Locators classes contain only `readonly` `Locator` fields assigned in the constructor. Page locators take
   `page: Page`; component locators take `root: Locator`.
+- Pages and components expose their locators as a **public** `readonly locators: <Name>Locators` field (never
+  `private`), and `BaseComponent` exposes `readonly root`, so tests can assert on them.
 - Name fields after element + kind: `enrollButton`, `emailInput`, `signOutButton`, `courseCards`, `errorAlert`.
 - Value-dependent locators are not fields; keep the list and narrow it inside a method.
 - Check `references/component-catalog.md` first; verify new roots live.
@@ -138,9 +140,23 @@ remaining duplicates you saw in your reply instead of refactoring unrelated page
 
 - Name methods for what the user does: `signIn`, `enroll`, `openChapter`, `markAsRead`, `submitHomework`,
   `answerQuiz`, `runCode`, `deleteCourse`.
-- Assertions start with `expect`, return `Promise<void>`, and use web-first assertions (`toBeVisible`, `toHaveText`,
-  `toContainText`, `toHaveCount`, `toHaveURL`, `toHaveAttribute`). Never return booleans from `isVisible()` for tests
-  to assert.
+- **No assertions inside classes.** Pages, components and modals never import or call `expect` and have no
+  `expect*` methods (`expectOpened`, `expectGreeting`, ...). Every check is written explicitly in the test, with
+  web-first assertions (`toBeVisible`, `toHaveText`, `toContainText`, `toHaveCount`, `toHaveURL`,
+  `toHaveAttribute`) on the class's public locators:
+  ```ts
+  await signInPage.signIn(student.email, student.password);
+
+  await expect(page).toHaveURL(dashboardPage.url);
+  await expect(dashboardPage.locators.heading).toBeVisible();
+  await expect(dashboardPage.locators.greeting).toContainText(`Вітаємо, ${student.name}.`);
+  ```
+  The reader of a test must see what it checks without opening the page object.
+- An action may wait for what the action itself needs before the next step can run (`await this.page.waitForURL(...)`
+  after a redirect, `await locator.waitFor({ state: 'hidden' })`). That is synchronization, not a check: the test still
+  asserts the outcome.
+- Never return booleans from `isVisible()` for tests to assert; give the test the locator instead. Methods that read
+  data (`getChaptersCount()`) return values, and the test asserts them.
 - Methods behind `confirm()` register the handler **before** the click:
   `this.page.once('dialog', (dialog) => dialog.accept());`. Add a separate method (or a parameter) to dismiss it when a
   test needs that.
