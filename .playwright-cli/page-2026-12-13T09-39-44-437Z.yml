@@ -1,0 +1,42 @@
+- generic [active] [ref=e1]:
+  - link "До вмісту" [ref=e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=e3]:
+    - navigation "Головна навігація" [ref=e4]:
+      - link "dojo .lms lite" [ref=e5] [cursor=pointer]:
+        - /url: /courses
+        - text: dojo
+        - generic [ref=e6]: .lms
+        - generic [ref=e7]: lite
+      - generic [ref=e8]:
+        - link "Курси" [ref=e9] [cursor=pointer]:
+          - /url: /courses
+        - link "Моє навчання" [ref=e28] [cursor=pointer]:
+          - /url: /dashboard
+        - generic [ref=e29]: Студент
+        - button "Вийти" [ref=e31] [cursor=pointer]
+  - main [ref=e12]:
+    - paragraph [ref=e32]: // мій простір
+    - heading "Моє навчання" [level=1] [ref=e33]
+    - paragraph [ref=e34]: Вітаємо, Студент. Продовжуйте з того місця, де зупинилися.
+    - generic [ref=e35]:
+      - article [ref=e36]:
+        - generic [ref=e37]: У процесі
+        - heading "test 1" [level=2] [ref=e38]
+        - paragraph [ref=e39]: "Завершено розділів: 0 / 0"
+        - 'progressbar "Прогрес: test 1" [ref=e40]'
+        - generic [ref=e41]: 0%
+        - link "Продовжити →" [ref=e42] [cursor=pointer]:
+          - /url: /courses/4c8f03a2-8266-4897-a422-571d27ed284e
+      - article [ref=e43]:
+        - generic [ref=e44]: У процесі
+        - heading "Перші кроки в автоматизації" [level=2] [ref=e45]
+        - paragraph [ref=e46]: "Завершено розділів: 0 / 2"
+        - 'progressbar "Прогрес: Перші кроки в автоматизації" [ref=e47]'
+        - generic [ref=e48]: 0%
+        - link "Продовжити →" [ref=e49] [cursor=pointer]:
+          - /url: /learn/demo-playwright/9bb43ce7-91c0-47a4-b3ba-36ac60bc99a6
+  - contentinfo [ref=e24]:
+    - generic [ref=e25]: // dojo.lms.lite
+    - generic [ref=e26]: Навчайся. Практикуйся. Перевіряй.
+  - alert [ref=e27]: Моє навчання

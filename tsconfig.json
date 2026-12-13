@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "skipDefaultLibCheck": true,
+    "target": "ES2022",
+    "module": "Preserve",
+    "lib": ["ES2020"],
+    "moduleResolution": "Bundler",
+    "esModuleInterop": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "allowJs": true,
+    "paths": {
+      "@pages": ["./app/ui/pages/index.ts"],
+      "@fixtures": ["./tests/fixtures/index.ts"],
+      "@data": ["./tests/e2e/data/index.ts"]
+    },
+    "types": ["node"]
+  },
+  "exclude": [
+    "node_modules"
+  ]
+}

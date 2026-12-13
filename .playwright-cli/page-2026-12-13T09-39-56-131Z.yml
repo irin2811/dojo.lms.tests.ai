@@ -1,0 +1,66 @@
+- generic [ref=e1]:
+  - link "До вмісту" [ref=e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=e3]:
+    - navigation "Головна навігація" [ref=e4]:
+      - link "dojo .lms lite" [ref=e5] [cursor=pointer]:
+        - /url: /courses
+        - text: dojo
+        - generic [ref=e6]: .lms
+        - generic [ref=e7]: lite
+      - generic [ref=e8]:
+        - link "Курси" [ref=e9] [cursor=pointer]:
+          - /url: /courses
+        - link "Моє навчання" [ref=e28] [cursor=pointer]:
+          - /url: /dashboard
+        - generic [ref=e29]: Студент
+        - button "Вийти" [ref=e31] [cursor=pointer]
+  - main [ref=e12]:
+    - link "← Моє навчання" [ref=e50] [cursor=pointer]:
+      - /url: /dashboard
+    - paragraph [ref=e51]: // Перші кроки в автоматизації
+    - generic [ref=e52]:
+      - complementary [ref=e53]:
+        - heading "Розділи" [level=2] [ref=e54]
+        - link "1. Тестування та перша перевірка" [ref=e55] [cursor=pointer]:
+          - /url: /learn/demo-playwright/9bb43ce7-91c0-47a4-b3ba-36ac60bc99a6
+        - link "2. Підсумок курсу" [ref=e56] [cursor=pointer]:
+          - /url: /learn/demo-playwright/b4d791bb-3952-45ab-91ee-7550e5459ed3
+      - article [ref=e57]:
+        - heading "Тестування та перша перевірка" [level=1] [ref=e58]
+        - tablist "Матеріали розділу" [ref=e59]:
+          - tab "Конспект" [ref=e60] [cursor=pointer]
+          - tab "ДЗ" [ref=e61] [cursor=pointer]
+          - tab "Вправи" [active] [selected] [ref=e62] [cursor=pointer]
+        - tabpanel "Вправи" [ref=e81]:
+          - generic [ref=e82]:
+            - article [ref=e83]:
+              - heading "Що перевіряє assert?" [level=3] [ref=e85]
+              - paragraph [ref=e87]: Оберіть правильне твердження.
+              - group "Оберіть відповідь" [ref=e88]:
+                - generic [ref=e90] [cursor=pointer]:
+                  - radio "Відповідність результату очікуванню" [ref=e91]
+                  - text: Відповідність результату очікуванню
+                - generic [ref=e92] [cursor=pointer]:
+                  - radio "Швидкість написання коду" [ref=e93]
+                  - text: Швидкість написання коду
+                - generic [ref=e94] [cursor=pointer]:
+                  - radio "Колір редактора" [ref=e95]
+                  - text: Колір редактора
+              - button "Перевірити відповідь" [disabled] [ref=e96]
+            - article [ref=e97]:
+              - heading "Сума двох чисел" [level=3] [ref=e99]
+              - paragraph [ref=e101]:
+                - text: Реалізуйте
+                - strong [ref=e102]: solve(a, b)
+                - text: ": поверніть суму двох чисел."
+              - generic [ref=e103]:
+                - text: JavaScript
+                - textbox "JavaScript" [ref=e104]: "function solve(a, b) { // Ваш код }"
+              - button "Запустити тести" [ref=e105] [cursor=pointer]
+        - link "Наступний розділ →" [ref=e80] [cursor=pointer]:
+          - /url: /learn/demo-playwright/b4d791bb-3952-45ab-91ee-7550e5459ed3
+  - contentinfo [ref=e24]:
+    - generic [ref=e25]: // dojo.lms.lite
+    - generic [ref=e26]: Навчайся. Практикуйся. Перевіряй.
+  - alert [ref=e27]: Dojo LMS Lite

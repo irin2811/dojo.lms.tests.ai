@@ -1,0 +1,36 @@
+- generic [active] [ref=e1]:
+  - link "До вмісту" [ref=e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=e3]:
+    - navigation "Головна навігація" [ref=e4]:
+      - link "dojo .lms lite" [ref=e5] [cursor=pointer]:
+        - /url: /courses
+        - text: dojo
+        - generic [ref=e6]: .lms
+        - generic [ref=e7]: lite
+      - generic [ref=e8]:
+        - link "Курси" [ref=e9] [cursor=pointer]:
+          - /url: /courses
+        - link "Увійти" [ref=e10] [cursor=pointer]:
+          - /url: /sign-in
+        - link "Зареєструватися" [ref=e11] [cursor=pointer]:
+          - /url: /sign-up
+  - main [ref=e12]:
+    - generic [ref=e13]:
+      - paragraph [ref=e14]: // обліковий запис
+      - heading "Увійти до навчання" [level=1] [ref=e15]
+      - generic [ref=e16]:
+        - generic [ref=e17]:
+          - text: Email
+          - textbox "Email" [ref=e18]
+        - generic [ref=e19]:
+          - text: Пароль
+          - textbox "Пароль" [ref=e20]
+        - button "Увійти" [ref=e21] [cursor=pointer]
+      - paragraph [ref=e22]:
+        - link "Створити обліковий запис" [ref=e23] [cursor=pointer]:
+          - /url: /sign-up
+  - contentinfo [ref=e24]:
+    - generic [ref=e25]: // dojo.lms.lite
+    - generic [ref=e26]: Навчайся. Практикуйся. Перевіряй.
+  - alert [ref=e27]

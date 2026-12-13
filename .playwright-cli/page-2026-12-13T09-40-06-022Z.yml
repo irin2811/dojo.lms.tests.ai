@@ -1,0 +1,93 @@
+- generic [active] [ref=f1e1]:
+  - link "До вмісту" [ref=f1e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f1e3]:
+    - navigation "Головна навігація" [ref=f1e4]:
+      - link "dojo .lms lite" [ref=f1e5] [cursor=pointer]:
+        - /url: /courses
+        - text: dojo
+        - generic [ref=f1e6]: .lms
+        - generic [ref=f1e7]: lite
+      - generic [ref=f1e8]:
+        - link "Курси" [ref=f1e9] [cursor=pointer]:
+          - /url: /courses
+        - link "Моє навчання" [ref=f1e10] [cursor=pointer]:
+          - /url: /dashboard
+        - link "Керування курсами" [ref=f1e11] [cursor=pointer]:
+          - /url: /admin/courses
+        - generic [ref=f1e12]: Адміністратор
+        - button "Вийти" [ref=f1e14] [cursor=pointer]
+  - main [ref=f1e15]:
+    - link "← Керування курсами" [ref=f1e16] [cursor=pointer]:
+      - /url: /admin/courses
+    - heading "Перші кроки в автоматизації" [level=1] [ref=f1e17]
+    - generic [ref=f1e18]:
+      - generic [ref=f1e19]:
+        - generic [ref=f1e20]:
+          - heading "Налаштування курсу" [level=2] [ref=f1e21]
+          - generic [ref=f1e22]:
+            - generic [ref=f1e23]:
+              - text: Назва курсу
+              - textbox "Назва курсу" [ref=f1e24]: Перші кроки в автоматизації
+            - generic [ref=f1e25]:
+              - text: Опис курсу (Markdown)
+              - textbox "Опис курсу (Markdown)" [ref=f1e26]: Навчальний курс для знайомства з LMS. Пройдіть конспект, виконайте тест і JavaScript-вправу, надішліть домашню роботу. Усі результати зберігаються у вашому кабінеті.
+            - generic [ref=f1e27]:
+              - text: Категорія
+              - textbox "Категорія" [ref=f1e28]: Автоматизація
+            - generic [ref=f1e29] [cursor=pointer]:
+              - checkbox "Опубліковано" [checked] [ref=f1e30]
+              - text: Опубліковано
+            - button "Зберегти курс" [ref=f1e31] [cursor=pointer]
+        - generic [ref=f1e32]:
+          - heading "Розділи" [level=2] [ref=f1e33]
+          - list [ref=f1e34]:
+            - listitem [ref=f1e35]:
+              - generic [ref=f1e36]:
+                - text: "1."
+                - link "Тестування та перша перевірка" [ref=f1e37] [cursor=pointer]:
+                  - /url: /admin/courses/demo-playwright/chapters/9bb43ce7-91c0-47a4-b3ba-36ac60bc99a6
+              - button "↓ Тестування та перша перевірка" [ref=f1e40] [cursor=pointer]
+            - listitem [ref=f1e41]:
+              - generic [ref=f1e42]:
+                - text: "2."
+                - link "Підсумок курсу" [ref=f1e43] [cursor=pointer]:
+                  - /url: /admin/courses/demo-playwright/chapters/b4d791bb-3952-45ab-91ee-7550e5459ed3
+              - button "↑ Підсумок курсу" [ref=f1e46] [cursor=pointer]
+          - group [ref=f1e47]:
+            - generic "Новий розділ" [ref=f1e48] [cursor=pointer]
+        - generic [ref=f1e49]:
+          - heading "Матеріали курсу" [level=2] [ref=f1e50]
+          - generic [ref=f1e51]:
+            - generic [ref=f1e52]:
+              - generic [ref=f1e53]:
+                - text: Файл до 5 MB
+                - button "Файл до 5 MB" [ref=f1e54]
+              - button "Додати файл" [ref=f1e55] [cursor=pointer]
+            - list [ref=f1e56]
+        - generic [ref=f1e57]:
+          - heading "Домашні роботи" [level=2] [ref=f1e58]
+          - paragraph [ref=f1e59]: Робіт на перевірку поки немає.
+      - complementary [ref=f1e60]:
+        - generic [ref=f1e61]:
+          - heading "Учасники (1)" [level=2] [ref=f1e62]
+          - generic [ref=f1e63]:
+            - generic [ref=f1e64]:
+              - text: Email студента
+              - textbox "Email студента" [ref=f1e65]
+            - button "Додати учасника" [ref=f1e66] [cursor=pointer]
+          - list [ref=f1e67]:
+            - listitem [ref=f1e68]:
+              - strong [ref=f1e69]: Студент
+              - paragraph [ref=f1e70]: student@dojo.test
+              - button "Відкликати доступ" [ref=f1e72] [cursor=pointer]
+        - link "Переглянути курс" [ref=f1e73] [cursor=pointer]:
+          - /url: /courses/demo-playwright
+        - generic [ref=f1e74]:
+          - heading "Видалення курсу" [level=2] [ref=f1e75]
+          - paragraph [ref=f1e76]: Курс, розділи, файли та всі результати буде видалено.
+          - button "Видалити курс" [ref=f1e78] [cursor=pointer]
+  - contentinfo [ref=f1e79]:
+    - generic [ref=f1e80]: // dojo.lms.lite
+    - generic [ref=f1e81]: Навчайся. Практикуйся. Перевіряй.
+  - alert [ref=f1e82]

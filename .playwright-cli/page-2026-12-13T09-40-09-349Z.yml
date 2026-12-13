@@ -1,0 +1,76 @@
+- generic [active] [ref=f1e1]:
+  - link "До вмісту" [ref=f1e2] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f1e3]:
+    - navigation "Головна навігація" [ref=f1e4]:
+      - link "dojo .lms lite" [ref=f1e5] [cursor=pointer]:
+        - /url: /courses
+        - text: dojo
+        - generic [ref=f1e6]: .lms
+        - generic [ref=f1e7]: lite
+      - generic [ref=f1e8]:
+        - link "Курси" [ref=f1e9] [cursor=pointer]:
+          - /url: /courses
+        - link "Моє навчання" [ref=f1e10] [cursor=pointer]:
+          - /url: /dashboard
+        - link "Керування курсами" [ref=f1e11] [cursor=pointer]:
+          - /url: /admin/courses
+        - generic [ref=f1e12]: Адміністратор
+        - button "Вийти" [ref=f1e14] [cursor=pointer]
+  - main [ref=f1e15]:
+    - link "← До курсу" [ref=f1e83] [cursor=pointer]:
+      - /url: /admin/courses/demo-playwright
+    - heading "Тестування та перша перевірка" [level=1] [ref=f1e84]
+    - generic [ref=f1e85]:
+      - generic [ref=f1e86]:
+        - generic [ref=f1e87]:
+          - heading "Матеріали розділу" [level=2] [ref=f1e88]
+          - generic [ref=f1e89]:
+            - generic [ref=f1e90]:
+              - text: Назва розділу
+              - textbox "Назва розділу" [ref=f1e91]: Тестування та перша перевірка
+            - generic [ref=f1e92]:
+              - text: Конспект (Markdown)
+              - textbox "Конспект (Markdown)" [ref=f1e93]: "# Від вимоги до перевірки Автоматизований тест перевіряє очікувану поведінку програми. ## Структура Arrange — Act — Assert 1. Підготуйте дані. 2. Виконайте дію. 3. Перевірте результат. ```js const actual = 2 + 3; console.assert(actual === 5); ``` Перейдіть у вкладку **Вправи**, а потім надішліть ДЗ."
+            - generic [ref=f1e94]:
+              - text: Посилання на відео
+              - textbox "Посилання на відео" [ref=f1e95]:
+                - /placeholder: https://…
+            - generic [ref=f1e96]:
+              - text: Домашнє завдання (Markdown)
+              - textbox "Домашнє завдання (Markdown)" [ref=f1e97]: "Опишіть три сценарії перевірки форми входу: успішний вхід, неправильний пароль і порожній email."
+            - generic [ref=f1e98] [cursor=pointer]:
+              - checkbox "Опубліковано" [checked] [ref=f1e99]
+              - text: Опубліковано
+            - button "Зберегти розділ" [ref=f1e100] [cursor=pointer]
+        - generic [ref=f1e101]:
+          - heading "Вправи (2)" [level=2] [ref=f1e102]
+          - list [ref=f1e103]:
+            - listitem [ref=f1e104]:
+              - generic [ref=f1e105]: 1. Що перевіряє assert?
+              - button "↓ Що перевіряє assert?" [ref=f1e108] [cursor=pointer]
+            - listitem [ref=f1e109]:
+              - generic [ref=f1e110]: 2. Сума двох чисел
+              - button "↑ Сума двох чисел" [ref=f1e113] [cursor=pointer]
+          - group [ref=f1e114]:
+            - generic "Що перевіряє assert? · Тест" [ref=f1e115] [cursor=pointer]
+            - option "Тест" [selected]
+            - option "JavaScript"
+          - group [ref=f1e116]:
+            - generic "Сума двох чисел · JavaScript" [ref=f1e117] [cursor=pointer]
+            - option "Тест"
+            - option "JavaScript" [selected]
+          - group [ref=f1e118]:
+            - generic "Нова вправа" [ref=f1e119] [cursor=pointer]
+            - option "Тест" [selected]
+            - option "JavaScript"
+      - complementary [ref=f1e120]:
+        - link "Переглянути розділ" [ref=f1e121] [cursor=pointer]:
+          - /url: /learn/demo-playwright/9bb43ce7-91c0-47a4-b3ba-36ac60bc99a6
+        - generic [ref=f1e122]:
+          - heading "Видалення розділу" [level=2] [ref=f1e123]
+          - button "Видалити розділ" [ref=f1e125] [cursor=pointer]
+  - contentinfo [ref=f1e79]:
+    - generic [ref=f1e80]: // dojo.lms.lite
+    - generic [ref=f1e81]: Навчайся. Практикуйся. Перевіряй.
+  - alert [ref=f1e82]
