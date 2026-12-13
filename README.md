@@ -1,1 +1,54 @@
-# dojo.lms.tests.ai
+# dojo.lms.lite.tests.ai
+
+End-to-end tests for [dojo.lms.lite](../dojo.lms.lite), written with Playwright and TypeScript.
+
+## Preconditions
+
+- Node.js >= 22.17
+- The app repository cloned next to this one:
+
+  ```
+  dojo/
+  ├── dojo.lms.lite/            # application under test
+  └── dojo.lms.lite.tests.ai/   # this repository
+  ```
+
+- The app installed and built (Playwright starts it from `.next/standalone`):
+
+  ```bash
+  cd ../dojo.lms.lite
+  npm install
+  npm run build
+  ```
+
+## Setup
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+Create a `.env` file in the project root:
+
+```dotenv
+STUDENT_EMAIL=
+STUDENT_PASSWORD=
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+# optional, defaults to http://127.0.0.1:3106
+BASE_URL=
+```
+
+Use the seed credentials (`SEED_*`) from `../dojo.lms.lite/scripts/e2e-server.mjs`.
+
+## Running tests
+
+Playwright starts the app automatically on `http://127.0.0.1:3106` with a fresh seeded database (or reuses one already running there).
+
+```bash
+npx playwright test                              # run all tests
+npx playwright test tests/e2e/auth               # run a folder
+npx playwright test --ui                         # interactive UI mode
+npx playwright test --headed                     # see the browser
+npx playwright show-report                       # open the last HTML report
+```
