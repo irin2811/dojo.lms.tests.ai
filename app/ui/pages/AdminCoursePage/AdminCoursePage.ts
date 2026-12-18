@@ -14,11 +14,11 @@ export class AdminCoursePage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.locators = new AdminCoursePageLocators(page);
-    this.settingsForm = new CourseForm(this.locators.settingsForm);
+    this.settingsForm = new CourseForm(this.locators.settingsFormRoot);
   }
 
   async openById(courseId: string): Promise<void> {
-    await this.page.goto(`/admin/courses/${courseId}`);
+    await this.page.goto(`${this.url}/${courseId}`);
   }
 
   /** Accepts the native confirm() and returns its text and the DELETE status. */

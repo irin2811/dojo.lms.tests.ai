@@ -13,4 +13,8 @@ export class BasePage {
   async open(): Promise<void> {
     await this.page.goto(this.url);
   }
+
+  async reload(): Promise<void> {
+    await this.page.reload();
+  }
 }

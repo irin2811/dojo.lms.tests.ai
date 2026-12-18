@@ -12,7 +12,7 @@ export class AdminCoursesPage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.locators = new AdminCoursesPageLocators(page);
-    this.newCourseForm = new CourseForm(this.locators.newCourseForm);
+    this.newCourseForm = new CourseForm(this.locators.newCourseFormRoot);
   }
 
   /** Exact title match: other tests create courses with similar titles. */

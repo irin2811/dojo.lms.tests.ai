@@ -42,5 +42,3 @@ export const test = base.extend<PageFixtures>({
     await use(new AdminCoursePage(page));
   },
 });
-
-export { expect } from '@playwright/test';

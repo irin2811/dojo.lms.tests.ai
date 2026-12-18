@@ -4,8 +4,8 @@ import type { Locator, Page } from '@playwright/test';
 export class AdminCoursesPageLocators {
   readonly heading: Locator;
   readonly courseRows: Locator;
-  readonly emptyMessage: Locator;
-  readonly newCourseForm: Locator;
+  /** Root of the CourseForm component. */
+  readonly newCourseFormRoot: Locator;
 
   constructor(page: Page) {
     const main = page.getByRole('main');
@@ -17,8 +17,7 @@ export class AdminCoursesPageLocators {
       has: page.getByRole('heading', { name: 'Усі курси', level: 2 }),
     });
     this.courseRows = allCourses.getByRole('listitem');
-    this.emptyMessage = allCourses.getByText('Створіть перший курс.');
-    this.newCourseForm = main
+    this.newCourseFormRoot = main
       .locator('section.panel', {
         has: page.getByRole('heading', { name: 'Новий курс', level: 2 }),
       })

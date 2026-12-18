@@ -2,7 +2,6 @@ import type { Locator } from '@playwright/test';
 import { BaseComponent } from '../BaseComponent';
 import { AdminCourseRowLocators } from './AdminCourseRowLocators';
 
-/** One row of "Усі курси" on /admin/courses: title link + status badge. */
 export class AdminCourseRow extends BaseComponent {
   readonly locators: AdminCourseRowLocators;
 

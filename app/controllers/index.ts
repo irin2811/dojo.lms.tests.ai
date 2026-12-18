@@ -1,3 +1,4 @@
+export { BaseController, type ApiResult } from './BaseController';
 export {
   CourseController,
   type Course,
@@ -5,7 +6,6 @@ export {
 } from './CourseController';
 export {
   UserController,
-  type ApiResult,
   type CreateUserData,
   type User,
   type UserResponse,

@@ -1,15 +1,7 @@
 import type { Locator, Response } from '@playwright/test';
+import type { ApiResult, CourseData } from '../../../controllers';
 import { BaseComponent } from '../BaseComponent';
 import { CourseFormLocators } from './CourseFormLocators';
-
-export type CourseFormData = {
-  title: string;
-  description: string;
-  category: string;
-  published: boolean;
-};
-
-export type CourseFormResult = { status: number; body: unknown };
 
 /** The course form: "Новий курс" on /admin/courses and "Налаштування курсу" on /admin/courses/:id. */
 export class CourseForm extends BaseComponent {
@@ -20,7 +12,7 @@ export class CourseForm extends BaseComponent {
     this.locators = new CourseFormLocators(root);
   }
 
-  async fill(data: Partial<CourseFormData>): Promise<void> {
+  async fill(data: Partial<CourseData>): Promise<void> {
     if (data.title !== undefined)
       await this.locators.titleInput.fill(data.title);
     if (data.description !== undefined)
@@ -31,8 +23,7 @@ export class CourseForm extends BaseComponent {
       await this.locators.publishedCheckbox.setChecked(data.published);
   }
 
-  /** Clicks the button and returns the API response: POST /api/courses (201 { id }) or PATCH /api/courses/:id (200). */
-  async submit(): Promise<CourseFormResult> {
+  async submit(): Promise<ApiResult> {
     const isSave = (r: Response) =>
       /^\/api\/courses(\/[^/]+)?$/.test(new URL(r.url()).pathname) &&
       ['POST', 'PATCH'].includes(r.request().method());

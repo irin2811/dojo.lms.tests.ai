@@ -13,17 +13,21 @@ export class CatalogPage extends BasePage {
     this.locators = new CatalogPageLocators(page);
   }
 
-  /** Searches by title or description; the form is a GET form, so the URL gets ?q=. */
+  /**
+   * Searches by title or description
+   */
   async search(query: string): Promise<void> {
     await this.locators.searchInput.fill(query);
     await this.locators.searchButton.click();
-    await this.page.waitForURL(/[?&]q=/);
+    await this.page.waitForURL((url) => url.searchParams.get('q') === query);
   }
 
   async filterByCategory(category: string): Promise<void> {
     await this.locators.categorySelect.selectOption({ label: category });
     await this.locators.searchButton.click();
-    await this.page.waitForURL(/[?&]category=/);
+    await this.page.waitForURL(
+      (url) => url.searchParams.get('category') === category,
+    );
   }
 
   async resetFilters(): Promise<void> {

@@ -1,6 +1,5 @@
 import type { Locator } from '@playwright/test';
 
-// The app has no data-test attributes: roles, labels and Ukrainian texts are used.
 export class CourseFormLocators {
   readonly titleInput: Locator;
   readonly descriptionInput: Locator;
@@ -13,7 +12,6 @@ export class CourseFormLocators {
 
   constructor(root: Locator) {
     this.titleInput = root.getByLabel('Назва курсу', { exact: true });
-    // getByRole, not getByLabel: the wrapping <label> text includes the textarea's content.
     this.descriptionInput = root.getByRole('textbox', {
       name: 'Опис курсу (Markdown)',
       exact: true,

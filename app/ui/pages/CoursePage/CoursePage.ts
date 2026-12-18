@@ -4,7 +4,7 @@ import { CoursePageLocators } from './CoursePageLocators';
 
 /** Public course page /courses/:id. */
 export class CoursePage extends BasePage {
-  url = '/courses';
+  url = '/courses'; // prefix: the page itself is /courses/:id, open it with openById()
 
   readonly locators: CoursePageLocators;
 
@@ -14,6 +14,6 @@ export class CoursePage extends BasePage {
   }
 
   async openById(courseId: string): Promise<void> {
-    await this.page.goto(`/courses/${courseId}`);
+    await this.page.goto(`${this.url}/${courseId}`);
   }
 }

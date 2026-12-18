@@ -23,6 +23,8 @@ type ApiFixtures = {
   createCourse: (overrides?: Partial<CourseData>) => Promise<Course>;
   /** Register the id of a course the UI created; it is deleted after the test. */
   courseCleanup: (courseId: string) => void;
+  /** CourseController on the test's own `request` context, which is not signed in. */
+  guestCourseController: CourseController;
 };
 
 type ApiWorkerFixtures = {
@@ -110,6 +112,10 @@ export const test = base.extend<ApiFixtures, ApiWorkerFixtures>({
     await context.addCookies(cookies);
 
     await use(newStudent);
+  },
+
+  guestCourseController: async ({ request, baseURL }, use) => {
+    await use(new CourseController(request, requireBaseURL(baseURL)));
   },
 
   courseCleanup: async ({ courseController }, use) => {

@@ -1,4 +1,4 @@
-import type { APIRequestContext } from '@playwright/test';
+import { BaseController, type ApiResult } from './BaseController';
 
 export interface User {
   id: string;
@@ -17,23 +17,10 @@ export interface CreateUserData {
   password: string;
 }
 
-export interface ApiResult {
-  status: number;
-  body: unknown;
-}
-
-export class UserController {
-  request: APIRequestContext;
-  baseURL: string;
-
-  constructor(request: APIRequestContext, baseURL: string) {
-    this.request = request;
-    this.baseURL = baseURL;
-  }
-
+export class UserController extends BaseController {
   async createUser(data: CreateUserData): Promise<UserResponse> {
     const response = await this.request.post('/api/auth/sign-up', {
-      headers: { Origin: this.baseURL },
+      headers: this.headers,
       data,
       failOnStatusCode: true,
     });
@@ -42,50 +29,57 @@ export class UserController {
 
   /** Sign-up without failing on error codes: for registration tests. */
   async trySignUp(data: CreateUserData): Promise<ApiResult> {
-    const response = await this.request.post('/api/auth/sign-up', {
-      headers: { Origin: this.baseURL },
-      data,
-    });
-    return { status: response.status(), body: await response.json() };
+    return this.toResult(
+      await this.request.post('/api/auth/sign-up', {
+        headers: this.headers,
+        data,
+      }),
+    );
   }
 
   /** Signs in on this context (it keeps the cookie) and returns the `dojo_session` token. */
   async loginAsUser(email: string, password: string): Promise<string> {
-    const response = await this.request.post('/api/auth/sign-in', {
-      headers: { Origin: this.baseURL },
+    await this.request.post('/api/auth/sign-in', {
+      headers: this.headers,
       data: { email, password },
       failOnStatusCode: true,
     });
 
-    const sessionCookie = response
-      .headersArray()
-      .find(
-        (header) =>
-          header.name.toLowerCase() === 'set-cookie' &&
-          header.value.startsWith('dojo_session='),
-      );
+    const { cookies } = await this.request.storageState();
+    const session = cookies.find((cookie) => cookie.name === 'dojo_session');
 
-    if (!sessionCookie) {
-      throw new Error('dojo_session cookie not found in sign-in response');
+    if (!session) {
+      throw new Error('dojo_session cookie not found after sign-in');
     }
 
-    // "dojo_session=<token>; Path=/; HttpOnly; ..." -> "<token>"
-    const [nameValue = ''] = sessionCookie.value.split(';');
-    return nameValue.slice('dojo_session='.length);
+    return session.value;
   }
 
   /** Sign-in without failing on error codes: for negative tests. */
   async trySignIn(email: string, password: string): Promise<ApiResult> {
-    const response = await this.request.post('/api/auth/sign-in', {
-      headers: { Origin: this.baseURL },
-      data: { email, password },
+    return this.toResult(
+      await this.request.post('/api/auth/sign-in', {
+        headers: this.headers,
+        data: { email, password },
+      }),
+    );
+  }
+
+  /**
+   * Session state through GET /api/admin/courses (read-only):
+   * 401 = no valid session, 403 = signed in, but not as ADMIN, 200 = ADMIN.
+   * Pass a token to check that session instead of this context's cookie.
+   */
+  async getSessionStatus(token?: string): Promise<number> {
+    const response = await this.request.get('/api/admin/courses', {
+      headers: token ? { Cookie: `dojo_session=${token}` } : {},
     });
-    return { status: response.status(), body: await response.json() };
+    return response.status();
   }
 
   async logout(): Promise<void> {
     await this.request.post('/api/auth/sign-out', {
-      headers: { Origin: this.baseURL },
+      headers: this.headers,
       data: {},
       failOnStatusCode: true,
     });
@@ -94,7 +88,7 @@ export class UserController {
   /** Needs a context signed in as ADMIN. */
   async deleteUser(userId: string): Promise<void> {
     await this.request.delete(`/api/users/${userId}`, {
-      headers: { Origin: this.baseURL },
+      headers: this.headers,
       failOnStatusCode: true,
     });
   }

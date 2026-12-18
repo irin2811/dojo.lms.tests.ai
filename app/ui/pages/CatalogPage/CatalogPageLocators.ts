@@ -1,7 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { CourseCard } from '../../components';
 
-// The app has no data-test attributes: roles, labels and Ukrainian texts are used.
 export class CatalogPageLocators {
   readonly heading: Locator;
   readonly searchInput: Locator;
@@ -16,7 +15,6 @@ export class CatalogPageLocators {
     const filters = main.locator('form.filters');
     this.heading = page.getByRole('heading', { name: 'Курси', level: 1 });
     this.searchInput = filters.getByLabel('Пошук', { exact: true });
-    // getByRole, not getByLabel: the wrapping <label> text includes every option.
     this.categorySelect = filters.getByRole('combobox', {
       name: 'Категорія',
       exact: true,

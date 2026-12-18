@@ -1,1 +1,1 @@
-export { SignUpPage, type SignUpData, type SignUpResult } from './SignUpPage';
+export { SignUpPage } from './SignUpPage';

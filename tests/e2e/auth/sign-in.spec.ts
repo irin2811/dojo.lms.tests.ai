@@ -25,7 +25,7 @@ test.describe('Sign in', () => {
     expect(session).toMatchObject({
       value: expect.stringMatching(/^[a-f0-9]{64}$/),
       path: '/',
-      httpOnly: true, // not readable from page JavaScript
+      httpOnly: true,
       sameSite: 'Lax',
     });
   });

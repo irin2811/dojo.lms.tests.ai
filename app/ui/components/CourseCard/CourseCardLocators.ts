@@ -1,6 +1,5 @@
 import type { Locator } from '@playwright/test';
 
-// The app has no data-test attributes: roles, labels and Ukrainian texts are used.
 export class CourseCardLocators {
   readonly category: Locator;
   readonly titleLink: Locator;

@@ -1,10 +1,7 @@
 import type { Page, Response } from '@playwright/test';
+import type { ApiResult, CreateUserData } from '../../../controllers';
 import { BasePage } from '../BasePage';
 import { SignUpPageLocators } from './SignUpPageLocators';
-
-export type SignUpData = { name: string; email: string; password: string };
-
-export type SignUpResult = { status: number; body: unknown };
 
 export class SignUpPage extends BasePage {
   url = '/sign-up';
@@ -16,7 +13,7 @@ export class SignUpPage extends BasePage {
     this.locators = new SignUpPageLocators(page);
   }
 
-  async fillForm(data: SignUpData): Promise<void> {
+  async fillForm(data: CreateUserData): Promise<void> {
     await this.locators.nameInput.fill(data.name);
     await this.locators.emailInput.fill(data.email);
     await this.locators.passwordInput.fill(data.password);
@@ -28,7 +25,7 @@ export class SignUpPage extends BasePage {
   }
 
   /** Fills the form, submits it and returns the API response (the new user's id is in the body). */
-  async signUp(data: SignUpData): Promise<SignUpResult> {
+  async signUp(data: CreateUserData): Promise<ApiResult> {
     const isSignUp = (r: Response) =>
       new URL(r.url()).pathname === '/api/auth/sign-up' &&
       r.request().method() === 'POST';
