@@ -2,7 +2,12 @@
   "name": "dojo.lms.lite.tests.ai",
   "version": "1.0.0",
   "main": "index.js",
-  "scripts": {},
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",

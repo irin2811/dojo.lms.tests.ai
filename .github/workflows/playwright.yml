@@ -32,15 +32,22 @@ jobs:
             dojo.lms.lite/package-lock.json
             dojo.lms.lite.tests.ai/package-lock.json
 
+      - name: Install test dependencies
+        working-directory: dojo.lms.lite.tests.ai
+        run: npm ci
+
+      # Fast checks first: no need to build the app if the test code does not pass them
+      - name: Lint and typecheck
+        working-directory: dojo.lms.lite.tests.ai
+        run: |
+          npm run lint
+          npm run typecheck
+
       - name: Install and build app
         working-directory: dojo.lms.lite
         run: |
           npm ci
           npm run build
-
-      - name: Install test dependencies
-        working-directory: dojo.lms.lite.tests.ai
-        run: npm ci
 
       - name: Install Playwright browsers
         working-directory: dojo.lms.lite.tests.ai
@@ -49,7 +56,7 @@ jobs:
       # Playwright webServer starts the app on http://127.0.0.1:3106 with a seeded DB
       - name: Run Playwright tests
         working-directory: dojo.lms.lite.tests.ai
-        run: npx playwright test
+        run: npm test
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

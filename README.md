@@ -54,3 +54,11 @@ npx playwright test --ui                         # interactive UI mode
 npx playwright test --headed                     # see the browser
 npx playwright show-report                       # open the last HTML report
 ```
+
+## Code checks
+
+```bash
+npm run lint         # ESLint, fails on any warning (CI runs this)
+npm run lint:fix     # fix formatting and auto-fixable problems
+npm run typecheck    # TypeScript without emitting files (CI runs this)
+```

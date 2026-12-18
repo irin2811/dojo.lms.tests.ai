@@ -15,6 +15,8 @@ import {
 type ApiFixtures = {
   userController: UserController;
   newStudent: TestUser & { id: string };
+  /** `newStudent`, signed in through the API: its session cookie is added to the browser. */
+  signedInStudent: TestUser & { id: string };
   /** Register the id of a user the test created; it is deleted after the test. */
   userCleanup: (userId: string) => void;
   /** Creates a course through the admin API (published by default); it is deleted after the test. */
@@ -87,6 +89,27 @@ export const test = base.extend<ApiFixtures, ApiWorkerFixtures>({
     await use({ ...data, id: user.id });
 
     await adminUserController.deleteUser(user.id);
+  },
+
+  signedInStudent: async (
+    { playwright, baseURL, context, newStudent },
+    use,
+  ) => {
+    const url = requireBaseURL(baseURL);
+
+    // Sign in through the API in a separate request context...
+    const apiContext = await playwright.request.newContext({ baseURL: url });
+    await new UserController(apiContext, url).loginAsUser(
+      newStudent.email,
+      newStudent.password,
+    );
+    const { cookies } = await apiContext.storageState();
+    await apiContext.dispose();
+
+    // ...and give its session cookie to the browser: the page opens already signed in.
+    await context.addCookies(cookies);
+
+    await use(newStudent);
   },
 
   courseCleanup: async ({ courseController }, use) => {
