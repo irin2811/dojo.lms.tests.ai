@@ -6,7 +6,6 @@ test.use({ storageState: adminStorageState });
 
 test.describe('Admin: courses CRUD', () => {
   test('Admin creates a course through the form', async ({
-    page,
     adminCoursesPage,
     adminCoursePage,
     courseCleanup,
@@ -17,27 +16,27 @@ test.describe('Admin: courses CRUD', () => {
 
     await adminCoursesPage.newCourseForm.fill(data);
     const { status, body } = await adminCoursesPage.newCourseForm.submit();
-
     expect(status, JSON.stringify(body)).toBe(201);
+
     const { id } = body as { id: string };
     courseCleanup(id); // right after creation, before checks that can fail
-    await expect(page).toHaveURL(`/admin/courses/${id}`);
+    await adminCoursePage.waitForOpened(id);
     await expect(adminCoursePage.locators.heading).toHaveText(data.title);
+
     const form = adminCoursePage.settingsForm.locators;
     await expect(form.titleInput).toHaveValue(data.title);
     await expect(form.descriptionInput).toHaveValue(data.description);
     await expect(form.categoryInput).toHaveValue(data.category);
     await expect(form.publishedCheckbox).not.toBeChecked();
 
-    await adminCoursePage.locators.backLink.click();
+    await adminCoursePage.backToList();
     await expect(adminCoursesPage.locators.heading).toBeVisible();
-    const row = adminCoursesPage.courseRow(data.title);
-    await expect(row.root).toBeVisible();
-    await expect(row.locators.statusBadge).toHaveText('Чернетка');
+    const createdCourseRow = adminCoursesPage.courseRow(data.title);
+    await expect(createdCourseRow.root).toBeVisible();
+    await expect(createdCourseRow.locators.statusBadge).toHaveText('Чернетка');
   });
 
   test('Admin sees an existing course in the list and opens its settings', async ({
-    page,
     adminCoursesPage,
     adminCoursePage,
     createCourse,
@@ -45,23 +44,22 @@ test.describe('Admin: courses CRUD', () => {
     const course = await createCourse({ published: true });
     await adminCoursesPage.open();
 
-    const row = adminCoursesPage.courseRow(course.title);
-    await expect(row.root).toBeVisible();
-    await expect(row.locators.statusBadge).toHaveText('Опубліковано');
+    const existingCourseRow = adminCoursesPage.courseRow(course.title);
+    await expect(existingCourseRow.root).toBeVisible();
+    await expect(existingCourseRow.locators.statusBadge).toHaveText('Опубліковано');
 
-    await row.open();
-
-    await expect(page).toHaveURL(`/admin/courses/${course.id}`);
+    await existingCourseRow.open();
+    await adminCoursePage.waitForOpened(course.id);
     await expect(adminCoursePage.locators.heading).toHaveText(course.title);
-    const form = adminCoursePage.settingsForm.locators;
-    await expect(form.titleInput).toHaveValue(course.title);
-    await expect(form.descriptionInput).toHaveValue(course.description);
-    await expect(form.categoryInput).toHaveValue(course.category);
-    await expect(form.publishedCheckbox).toBeChecked();
+
+    const courseForm = adminCoursePage.settingsForm.locators;
+    await expect(courseForm.titleInput).toHaveValue(course.title);
+    await expect(courseForm.descriptionInput).toHaveValue(course.description);
+    await expect(courseForm.categoryInput).toHaveValue(course.category);
+    await expect(courseForm.publishedCheckbox).toBeChecked();
   });
 
   test('Admin edits the title, description and category of a course', async ({
-    page,
     adminCoursesPage,
     adminCoursePage,
     createCourse,
@@ -72,16 +70,16 @@ test.describe('Admin: courses CRUD', () => {
 
     await adminCoursePage.settingsForm.fill(changes);
     const { status, body } = await adminCoursePage.settingsForm.submit();
-
     expect(status, JSON.stringify(body)).toBe(200);
-    const form = adminCoursePage.settingsForm.locators;
-    await expect(form.successStatus).toHaveText('Збережено');
+
+    const courseForm = adminCoursePage.settingsForm.locators;
+    await expect(courseForm.successStatus).toHaveText('Збережено');
     await expect(adminCoursePage.locators.heading).toHaveText(changes.title);
 
-    await page.reload();
-    await expect(form.titleInput).toHaveValue(changes.title);
-    await expect(form.descriptionInput).toHaveValue(changes.description);
-    await expect(form.categoryInput).toHaveValue(changes.category);
+    await adminCoursePage.reload();
+    await expect(courseForm.titleInput).toHaveValue(changes.title);
+    await expect(courseForm.descriptionInput).toHaveValue(changes.description);
+    await expect(courseForm.categoryInput).toHaveValue(changes.category);
 
     await adminCoursesPage.open();
     await expect(adminCoursesPage.courseRow(changes.title).root).toBeVisible();
@@ -89,7 +87,6 @@ test.describe('Admin: courses CRUD', () => {
   });
 
   test('Admin deletes a course after confirming', async ({
-    page,
     adminCoursesPage,
     adminCoursePage,
     createCourse,
@@ -102,7 +99,7 @@ test.describe('Admin: courses CRUD', () => {
 
     expect(confirmText).toBe('Видалити курс і всі його дані?');
     expect(status).toBe(200);
-    await expect(page).toHaveURL(adminCoursesPage.url);
+    await adminCoursesPage.waitForOpened();
     await expect(adminCoursesPage.courseRow(course.title).root).toHaveCount(0);
     const { status: readStatus } = await courseController.tryGetCourse(
       course.id,
@@ -154,6 +151,9 @@ test.describe('Admin: draft and publication', () => {
     const { status } = await adminCoursePage.settingsForm.submit();
 
     expect(status).toBe(200);
+    await expect(
+      adminCoursePage.settingsForm.locators.successStatus,
+    ).toHaveText('Збережено');
     await expect(adminCoursePage.locators.viewCourseLink).toBeHidden();
 
     await adminCoursesPage.open();

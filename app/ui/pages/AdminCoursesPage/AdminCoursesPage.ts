@@ -15,6 +15,11 @@ export class AdminCoursesPage extends BasePage {
     this.newCourseForm = new CourseForm(this.locators.newCourseFormRoot);
   }
 
+  /** Waits until the course list is open (fails on timeout otherwise). */
+  async waitForOpened(): Promise<void> {
+    await this.page.waitForURL(this.url);
+  }
+
   /** Exact title match: other tests create courses with similar titles. */
   courseRow(title: string): AdminCourseRow {
     return new AdminCourseRow(

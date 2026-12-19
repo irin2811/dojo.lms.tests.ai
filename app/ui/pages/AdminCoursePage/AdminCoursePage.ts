@@ -21,6 +21,16 @@ export class AdminCoursePage extends BasePage {
     await this.page.goto(`${this.url}/${courseId}`);
   }
 
+  /** Waits until the settings page of this course is open (fails on timeout otherwise). */
+  async waitForOpened(courseId: string): Promise<void> {
+    await this.page.waitForURL(`${this.url}/${courseId}`);
+  }
+
+  /** Goes back to the course list through "← Керування курсами". */
+  async backToList(): Promise<void> {
+    await this.locators.backLink.click();
+  }
+
   /** Accepts the native confirm() and returns its text and the DELETE status. */
   async deleteCourse(): Promise<DeleteCourseResult> {
     const isDelete = (r: Response) =>

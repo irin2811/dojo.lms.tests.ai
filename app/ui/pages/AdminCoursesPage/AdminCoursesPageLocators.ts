@@ -4,7 +4,6 @@ import type { Locator, Page } from '@playwright/test';
 export class AdminCoursesPageLocators {
   readonly heading: Locator;
   readonly courseRows: Locator;
-  /** Root of the CourseForm component. */
   readonly newCourseFormRoot: Locator;
 
   constructor(page: Page) {
@@ -13,9 +12,11 @@ export class AdminCoursesPageLocators {
       name: 'Керування курсами',
       level: 1,
     });
+
     const allCourses = main.locator('section.panel', {
       has: page.getByRole('heading', { name: 'Усі курси', level: 2 }),
     });
+    
     this.courseRows = allCourses.getByRole('listitem');
     this.newCourseFormRoot = main
       .locator('section.panel', {
