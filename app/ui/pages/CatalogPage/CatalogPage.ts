@@ -30,6 +30,18 @@ export class CatalogPage extends BasePage {
     );
   }
 
+  /** Searches by text within one category: both are sent in one form submit. */
+  async searchWithCategory(query: string, category: string): Promise<void> {
+    await this.locators.searchInput.fill(query);
+    await this.locators.categorySelect.selectOption({ label: category });
+    await this.locators.searchButton.click();
+    await this.page.waitForURL(
+      (url) =>
+        url.searchParams.get('q') === query &&
+        url.searchParams.get('category') === category,
+    );
+  }
+
   async resetFilters(): Promise<void> {
     await this.locators.resetLink.click();
     await this.page.waitForURL(/\/courses$/);

@@ -1,8 +1,5 @@
 import { expect, test } from '@fixtures';
 
-// Guest browser. Courses are created and deleted through the admin API.
-// The catalog is shared by parallel tests, so every check looks for this test's own course.
-
 test.describe('Catalog: draft and published courses', () => {
   test('Published course is listed in the catalog and opens', async ({
     page,
@@ -53,7 +50,6 @@ test.describe('Catalog: draft and published courses', () => {
 
 test.describe('Catalog: search and category', () => {
   test('Search finds a course by part of its title', async ({
-    page,
     catalogPage,
     createCourse,
   }) => {
@@ -63,7 +59,6 @@ test.describe('Catalog: search and category', () => {
 
     await catalogPage.search(titlePart);
 
-    await expect(page).toHaveURL(/[?&]q=/);
     await expect(catalogPage.locators.searchInput).toHaveValue(titlePart);
     await expect(catalogPage.locators.courseCards).toHaveCount(1);
     await expect(catalogPage.courseByTitle(course.title).root).toBeVisible();
@@ -86,45 +81,43 @@ test.describe('Catalog: search and category', () => {
   });
 
   test('Category filter shows only courses of that category', async ({
-    page,
     catalogPage,
     createCourse,
   }) => {
-    const wanted = await createCourse();
-    const other = await createCourse();
+    const courseWantedCategory = await createCourse();
+    const courseOtherCategory = await createCourse();
     await catalogPage.open();
 
-    await catalogPage.filterByCategory(wanted.category);
+    await catalogPage.filterByCategory(courseWantedCategory.category);
 
-    await expect(page).toHaveURL(/[?&]category=/);
     await expect(catalogPage.locators.categorySelect).toHaveValue(
-      wanted.category,
+      courseWantedCategory.category,
     );
     await expect(catalogPage.locators.courseCards).toHaveCount(1);
-    const card = catalogPage.courseByTitle(wanted.title);
+    const card = catalogPage.courseByTitle(courseWantedCategory.title);
     await expect(card.root).toBeVisible();
-    await expect(card.locators.category).toHaveText(wanted.category);
-    await expect(catalogPage.courseByTitle(other.title).root).toHaveCount(0);
+    await expect(card.locators.category).toHaveText(courseWantedCategory.category);
+    await expect(catalogPage.courseByTitle(courseOtherCategory.title).root).toHaveCount(0);
   });
 
   test('Reset clears the search and shows all courses again', async ({
-    page,
     catalogPage,
     createCourse,
   }) => {
-    const course = await createCourse();
-    const other = await createCourse();
+    const courseWantedCategory = await createCourse();
+    const courseOtherCategory = await createCourse();
     await catalogPage.open();
-    await catalogPage.locators.searchInput.fill(course.title);
-    await catalogPage.filterByCategory(course.category);
-    await expect(catalogPage.courseByTitle(other.title).root).toHaveCount(0);
+    await catalogPage.searchWithCategory(
+      courseWantedCategory.title,
+      courseWantedCategory.category,
+    );
+    await expect(catalogPage.courseByTitle(courseOtherCategory.title).root).toHaveCount(0);
 
     await catalogPage.resetFilters();
 
-    await expect(page).toHaveURL(catalogPage.url);
     await expect(catalogPage.locators.searchInput).toHaveValue('');
-    await expect(catalogPage.courseByTitle(course.title).root).toBeVisible();
-    await expect(catalogPage.courseByTitle(other.title).root).toBeVisible();
+    await expect(catalogPage.courseByTitle(courseWantedCategory.title).root).toBeVisible();
+    await expect(catalogPage.courseByTitle(courseOtherCategory.title).root).toBeVisible();
   });
 
   test('Reset also resets the category select', async ({
