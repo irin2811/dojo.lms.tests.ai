@@ -1,4 +1,4 @@
-import type { Course } from '@controllers';
+import type { Course, CourseData } from '@controllers';
 import { adminStorageState, createUniqueCourse } from '@data';
 import { expect, test } from '@fixtures';
 
@@ -25,10 +25,17 @@ const editCases = [
   { field: 'category', input: 'categoryInput' },
 ] as const;
 
-const searchCases = [
+type SearchCase = {
+  by: string;
+  overrides?: Partial<CourseData>;
+  query: (course: Course) => string;
+};
+
+const searchCases: SearchCase[] = [
   { by: 'its full title', query: (course: Course) => course.title },
   {
     by: 'the unique part of its title',
+    overrides: { description: 'Опис курсу для автотесту' },
     query: (course: Course) => course.title.replace('Курс ', ''),
   },
   { by: 'its description', query: (course: Course) => course.description },
@@ -121,12 +128,12 @@ test.describe('Courses DDT: admin', () => {
 });
 
 test.describe('Courses DDT: catalog search', () => {
-  searchCases.forEach(({ by, query }) => {
+  searchCases.forEach(({ by, overrides, query }) => {
     test(`Search finds a published course by ${by}`, async ({
       catalogPage,
       createCourse,
     }) => {
-      const course = await createCourse({ published: true });
+      const course = await createCourse({ published: true, ...overrides });
 
       await test.step('Search the catalog', async () => {
         await catalogPage.open();

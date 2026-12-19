@@ -53,7 +53,9 @@ test.describe('Catalog: search and category', () => {
     catalogPage,
     createCourse,
   }) => {
-    const course = await createCourse();
+    const course = await createCourse({
+      description: 'Опис курсу для автотесту',
+    });
     const titlePart = course.title.replace('Курс ', ''); // the unique suffix only
     await catalogPage.open();
 
